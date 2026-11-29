@@ -4,8 +4,11 @@ import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -17,6 +20,7 @@ import com.sigev.api.dto.EntradaLoteSolicitud;
 import com.sigev.api.dto.LoteResumen;
 import com.sigev.api.modelos.MovimientoKardex;
 import com.sigev.api.servicios.InventarioServicio;
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/inventario")
@@ -36,13 +40,24 @@ public class InventarioControlador {
 
     @PostMapping("/entradas")
     @ResponseStatus(HttpStatus.CREATED)
-    public LoteResumen registrarEntrada(@RequestBody EntradaLoteSolicitud solicitud) {
+    public LoteResumen registrarEntrada(@Valid @RequestBody EntradaLoteSolicitud solicitud) {
         return inventarioServicio.registrarEntrada(solicitud);
     }
 
     @PostMapping("/bajas")
-    public LoteResumen registrarBaja(@RequestBody BajaLoteSolicitud solicitud) {
+    public LoteResumen registrarBaja(@Valid @RequestBody BajaLoteSolicitud solicitud) {
         return inventarioServicio.registrarBaja(solicitud);
+    }
+
+    @PutMapping("/lotes/{id}")
+    public LoteResumen actualizarLote(@PathVariable("id") Long id, @Valid @RequestBody EntradaLoteSolicitud solicitud) {
+        return inventarioServicio.actualizarLote(id, solicitud);
+    }
+
+    @DeleteMapping("/lotes/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void eliminarLote(@PathVariable("id") Long id) {
+        inventarioServicio.eliminarLote(id);
     }
 
     @GetMapping("/kardex")

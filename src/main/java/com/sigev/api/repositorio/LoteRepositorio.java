@@ -16,6 +16,8 @@ public interface LoteRepositorio extends JpaRepository<Lote, Long> {
 
     List<Lote> findByProductoIdOrderByFechaVencimientoAsc(Long productoId);
 
+    boolean existsByProductoId(Long productoId);
+
     @Query("SELECT l FROM Lote l WHERE l.producto.id = :productoId AND l.estado = 'ACTIVO' AND l.cantidadDisponible > 0 AND l.fechaVencimiento >= :hoy ORDER BY l.fechaVencimiento ASC, l.id ASC")
     List<Lote> buscarLotesVigentesFefo(@Param("productoId") Long productoId, @Param("hoy") LocalDate hoy);
 

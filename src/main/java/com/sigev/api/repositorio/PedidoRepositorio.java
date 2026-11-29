@@ -9,4 +9,6 @@ import com.sigev.api.modelos.Pedido;
 public interface PedidoRepositorio extends JpaRepository<Pedido, Long> {
 
     List<Pedido> findAllByOrderByFechaEmisionDescIdDesc();
+
+    boolean existsByProductoId(Long productoId);
 }

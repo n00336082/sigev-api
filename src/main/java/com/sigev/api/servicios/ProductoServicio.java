@@ -14,6 +14,8 @@ import com.sigev.api.modelos.Lote;
 import com.sigev.api.modelos.Producto;
 import com.sigev.api.modelos.Ubicacion;
 import com.sigev.api.repositorio.LoteRepositorio;
+import com.sigev.api.repositorio.MovimientoKardexRepositorio;
+import com.sigev.api.repositorio.PedidoRepositorio;
 import com.sigev.api.repositorio.ProductoRepositorio;
 import com.sigev.api.repositorio.UbicacionRepositorio;
 
@@ -23,14 +25,20 @@ public class ProductoServicio {
     private final ProductoRepositorio productoRepositorio;
     private final UbicacionRepositorio ubicacionRepositorio;
     private final LoteRepositorio loteRepositorio;
+    private final MovimientoKardexRepositorio kardexRepositorio;
+    private final PedidoRepositorio pedidoRepositorio;
 
     public ProductoServicio(
             ProductoRepositorio productoRepositorio,
             UbicacionRepositorio ubicacionRepositorio,
-            LoteRepositorio loteRepositorio) {
+            LoteRepositorio loteRepositorio,
+            MovimientoKardexRepositorio kardexRepositorio,
+            PedidoRepositorio pedidoRepositorio) {
         this.productoRepositorio = productoRepositorio;
         this.ubicacionRepositorio = ubicacionRepositorio;
         this.loteRepositorio = loteRepositorio;
+        this.kardexRepositorio = kardexRepositorio;
+        this.pedidoRepositorio = pedidoRepositorio;
     }
 
     public List<ProductoResumen> listar(String texto) {
@@ -92,6 +100,8 @@ public class ProductoServicio {
                 ? "Unidad (u.)" : solicitud.getUnidadMedida().trim();
         String descripcion = solicitud.getDescripcion() == null ? "" : solicitud.getDescripcion().trim();
 
+        double costoSinIgv = Math.round((solicitud.getPrecioVenta() / 1.18) * 100.0) / 100.0;
+
         Producto nuevo = new Producto(
                 null,
                 codigo,
@@ -99,7 +109,7 @@ public class ProductoServicio {
                 categoria,
                 unidad,
                 solicitud.getPrecioVenta(),
-                solicitud.getCostoUnitario(),
+                costoSinIgv,
                 solicitud.getStockMinimo(),
                 descripcion,
                 true,
@@ -124,9 +134,7 @@ public class ProductoServicio {
         }
         if (solicitud.getPrecioVenta() >= 0) {
             actual.setPrecioVenta(solicitud.getPrecioVenta());
-        }
-        if (solicitud.getCostoUnitario() >= 0) {
-            actual.setCostoUnitario(solicitud.getCostoUnitario());
+            actual.setCostoUnitario(Math.round((solicitud.getPrecioVenta() / 1.18) * 100.0) / 100.0);
         }
         if (solicitud.getStockMinimo() >= 0) {
             actual.setStockMinimo(solicitud.getStockMinimo());
@@ -149,6 +157,21 @@ public class ProductoServicio {
         );
         actual.setActivo(activo);
         return construirResumen(productoRepositorio.save(actual));
+    }
+
+    public void eliminar(Long id) {
+        Producto actual = productoRepositorio.findById(id).orElseThrow(() ->
+            new ResponseStatusException(HttpStatus.NOT_FOUND, "El producto no existe")
+        );
+        if (loteRepositorio.existsByProductoId(id)
+                || kardexRepositorio.existsByProductoId(id)
+                || pedidoRepositorio.existsByProductoId(id)) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "No se puede eliminar el producto porque tiene lotes, movimientos o pedidos asociados"
+            );
+        }
+        productoRepositorio.delete(actual);
     }
 
     private ProductoResumen construirResumen(Producto p) {

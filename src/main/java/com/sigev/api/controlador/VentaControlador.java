@@ -17,6 +17,7 @@ import com.sigev.api.dto.VentaSolicitud;
 import com.sigev.api.modelos.DetalleVenta;
 import com.sigev.api.modelos.Venta;
 import com.sigev.api.servicios.VentaServicio;
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/ventas")
@@ -41,14 +42,15 @@ public class VentaControlador {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Venta registrarVenta(@RequestBody VentaSolicitud solicitud) {
+    public Venta registrarVenta(@Valid @RequestBody VentaSolicitud solicitud) {
         return ventaServicio.registrarVenta(solicitud);
     }
 
     @PostMapping("/{id}/devolucion")
     public Venta registrarDevolucion(
             @PathVariable("id") Long id,
-            @RequestParam(name = "usuario", required = false) String usuario) {
-        return ventaServicio.registrarDevolucion(id, usuario);
+            @RequestParam(name = "usuario", required = false) String usuario,
+            @RequestParam(name = "motivo", required = false) String motivo) {
+        return ventaServicio.registrarDevolucion(id, usuario, motivo);
     }
 }

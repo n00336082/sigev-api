@@ -2,14 +2,33 @@ package com.sigev.api.dto;
 
 import java.time.LocalDate;
 
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.PositiveOrZero;
+import jakarta.validation.constraints.Size;
+
 public class EntradaLoteSolicitud {
 
+    @NotNull(message = "Debe seleccionar un producto")
     private Long productoId;
+
+    @NotBlank(message = "El código de lote es obligatorio")
+    @Size(max = 40, message = "El código de lote no puede superar 40 caracteres")
     private String codigoLote;
+
+    @NotNull(message = "La fecha de vencimiento es obligatoria")
     private LocalDate fechaVencimiento;
+
+    @Min(value = 1, message = "La cantidad debe ser al menos 1")
     private int cantidad;
+
+    @PositiveOrZero(message = "El costo unitario no puede ser negativo")
     private double costoUnitario;
+
     private String usuarioResponsable;
+
+    @Size(max = 250, message = "La observación no puede superar 250 caracteres")
     private String observacion;
 
     public EntradaLoteSolicitud() {

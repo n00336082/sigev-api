@@ -1,15 +1,40 @@
 package com.sigev.api.dto;
 
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.PositiveOrZero;
+import jakarta.validation.constraints.Size;
+
 public class ProductoSolicitud {
 
+    @NotBlank(message = "El código es obligatorio")
+    @Size(max = 30, message = "El código no puede superar 30 caracteres")
     private String codigo;
+
+    @NotBlank(message = "El nombre es obligatorio")
+    @Size(max = 150, message = "El nombre no puede superar 150 caracteres")
     private String nombre;
+
+    @Size(max = 60, message = "La categoría no puede superar 60 caracteres")
     private String categoria;
+
+    @Size(max = 30, message = "La unidad de medida no puede superar 30 caracteres")
     private String unidadMedida;
+
+    @PositiveOrZero(message = "El precio de venta no puede ser negativo")
     private double precioVenta;
+
+    @PositiveOrZero(message = "El costo unitario no puede ser negativo")
     private double costoUnitario;
+
+    @Min(value = 0, message = "El stock mínimo no puede ser negativo")
     private int stockMinimo;
+
+    @Size(max = 300, message = "La descripción no puede superar 300 caracteres")
     private String descripcion;
+
+    @NotNull(message = "Debe seleccionar una ubicación")
     private Long ubicacionId;
 
     public ProductoSolicitud() {

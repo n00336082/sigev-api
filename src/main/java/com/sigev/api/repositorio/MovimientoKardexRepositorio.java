@@ -14,6 +14,10 @@ public interface MovimientoKardexRepositorio extends JpaRepository<MovimientoKar
 
     List<MovimientoKardex> findByProductoIdOrderByFechaHoraDesc(Long productoId);
 
+    boolean existsByProductoId(Long productoId);
+
+    void deleteByLoteId(Long loteId);
+
     @Query("SELECT m FROM MovimientoKardex m WHERE m.tipo = :tipo ORDER BY m.fechaHora DESC")
     List<MovimientoKardex> buscarPorTipo(@Param("tipo") String tipo);
 }

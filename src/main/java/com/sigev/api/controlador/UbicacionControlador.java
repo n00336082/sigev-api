@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -17,6 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.sigev.api.modelos.Ubicacion;
 import com.sigev.api.servicios.UbicacionServicio;
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/ubicaciones")
@@ -44,17 +46,23 @@ public class UbicacionControlador {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Ubicacion crear(@RequestBody Ubicacion ubicacion) {
+    public Ubicacion crear(@Valid @RequestBody Ubicacion ubicacion) {
         return ubicacionServicio.crear(ubicacion);
     }
 
     @PutMapping("/{id}")
-    public Ubicacion actualizar(@PathVariable("id") Long id, @RequestBody Ubicacion ubicacion) {
+    public Ubicacion actualizar(@PathVariable("id") Long id, @Valid @RequestBody Ubicacion ubicacion) {
         return ubicacionServicio.actualizar(id, ubicacion);
     }
 
     @PatchMapping("/{id}/estado")
     public Ubicacion cambiarEstado(@PathVariable("id") Long id, @RequestParam("activa") boolean activa) {
         return ubicacionServicio.cambiarEstado(id, activa);
+    }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void eliminar(@PathVariable("id") Long id) {
+        ubicacionServicio.eliminar(id);
     }
 }

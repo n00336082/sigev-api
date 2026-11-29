@@ -6,10 +6,12 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 
 import com.sigev.api.dto.ResumenReporte;
+import com.sigev.api.modelos.DetalleVenta;
 import com.sigev.api.modelos.Lote;
 import com.sigev.api.modelos.MovimientoKardex;
 import com.sigev.api.modelos.Producto;
 import com.sigev.api.modelos.Venta;
+import com.sigev.api.repositorio.DetalleVentaRepositorio;
 import com.sigev.api.repositorio.LoteRepositorio;
 import com.sigev.api.repositorio.MovimientoKardexRepositorio;
 import com.sigev.api.repositorio.ProductoRepositorio;
@@ -21,16 +23,19 @@ public class ReporteServicio {
     private final ProductoRepositorio productoRepositorio;
     private final LoteRepositorio loteRepositorio;
     private final VentaRepositorio ventaRepositorio;
+    private final DetalleVentaRepositorio detalleVentaRepositorio;
     private final MovimientoKardexRepositorio kardexRepositorio;
 
     public ReporteServicio(
             ProductoRepositorio productoRepositorio,
             LoteRepositorio loteRepositorio,
             VentaRepositorio ventaRepositorio,
+            DetalleVentaRepositorio detalleVentaRepositorio,
             MovimientoKardexRepositorio kardexRepositorio) {
         this.productoRepositorio = productoRepositorio;
         this.loteRepositorio = loteRepositorio;
         this.ventaRepositorio = ventaRepositorio;
+        this.detalleVentaRepositorio = detalleVentaRepositorio;
         this.kardexRepositorio = kardexRepositorio;
     }
 
@@ -86,6 +91,15 @@ public class ReporteServicio {
             }
         }
 
+        double costoVentas = 0;
+        for (DetalleVenta d : detalleVentaRepositorio.findAll()) {
+            if (d.getVenta() != null && "COMPLETADA".equals(d.getVenta().getEstado()) && d.getLote() != null) {
+                costoVentas += d.getCantidad() * d.getLote().getCostoUnitario();
+            }
+        }
+        double gananciaBruta = totalVentas - costoVentas;
+        double gananciaNeta = gananciaBruta - costoMermas;
+
         ResumenReporte r = new ResumenReporte();
         r.setTotalVentas(redondear(totalVentas));
         r.setCantidadVentas(cantidadVentas);
@@ -98,6 +112,9 @@ public class ReporteServicio {
         r.setCostoExpuestoVencidos(redondear(costoExpuestoVencidos));
         r.setCostoTotalMermas(redondear(costoMermas));
         r.setLotesPorVencer(lotesPorVencer);
+        r.setCostoVentas(redondear(costoVentas));
+        r.setGananciaBruta(redondear(gananciaBruta));
+        r.setGananciaNeta(redondear(gananciaNeta));
         return r;
     }
 

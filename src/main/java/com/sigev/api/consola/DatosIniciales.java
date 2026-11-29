@@ -1,21 +1,14 @@
 package com.sigev.api.consola;
 
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 
-import com.sigev.api.modelos.Lote;
-import com.sigev.api.modelos.MovimientoKardex;
-import com.sigev.api.modelos.Pedido;
 import com.sigev.api.modelos.Producto;
+import com.sigev.api.modelos.Proveedor;
 import com.sigev.api.modelos.Ubicacion;
 import com.sigev.api.modelos.Usuario;
-import com.sigev.api.repositorio.LoteRepositorio;
-import com.sigev.api.repositorio.MovimientoKardexRepositorio;
-import com.sigev.api.repositorio.PedidoRepositorio;
 import com.sigev.api.repositorio.ProductoRepositorio;
+import com.sigev.api.repositorio.ProveedorRepositorio;
 import com.sigev.api.repositorio.UbicacionRepositorio;
 import com.sigev.api.repositorio.UsuarioRepositorio;
 
@@ -25,23 +18,17 @@ public class DatosIniciales implements CommandLineRunner {
     private final UsuarioRepositorio usuarioRepositorio;
     private final UbicacionRepositorio ubicacionRepositorio;
     private final ProductoRepositorio productoRepositorio;
-    private final LoteRepositorio loteRepositorio;
-    private final MovimientoKardexRepositorio kardexRepositorio;
-    private final PedidoRepositorio pedidoRepositorio;
+    private final ProveedorRepositorio proveedorRepositorio;
 
     public DatosIniciales(
             UsuarioRepositorio usuarioRepositorio,
             UbicacionRepositorio ubicacionRepositorio,
             ProductoRepositorio productoRepositorio,
-            LoteRepositorio loteRepositorio,
-            MovimientoKardexRepositorio kardexRepositorio,
-            PedidoRepositorio pedidoRepositorio) {
+            ProveedorRepositorio proveedorRepositorio) {
         this.usuarioRepositorio = usuarioRepositorio;
         this.ubicacionRepositorio = ubicacionRepositorio;
         this.productoRepositorio = productoRepositorio;
-        this.loteRepositorio = loteRepositorio;
-        this.kardexRepositorio = kardexRepositorio;
-        this.pedidoRepositorio = pedidoRepositorio;
+        this.proveedorRepositorio = proveedorRepositorio;
     }
 
     @Override
@@ -53,51 +40,75 @@ public class DatosIniciales implements CommandLineRunner {
             usuarioRepositorio.save(new Usuario(null, "Lucía Ramos", "caja@sigev.pe", "CAJERO", true));
         }
 
+        if (proveedorRepositorio.count() == 0) {
+            proveedorRepositorio.save(new Proveedor(null, "20512345678", "Distribuidora Central SAC", true));
+            proveedorRepositorio.save(new Proveedor(null, "20609876543", "Alimentos del Norte SRL", true));
+        }
+
         if (ubicacionRepositorio.count() == 0) {
-            Ubicacion u1 = ubicacionRepositorio.save(new Ubicacion(null, "A-01", "Abarrotes - Estante A", "Almacén principal", true));
-            Ubicacion u2 = ubicacionRepositorio.save(new Ubicacion(null, "A-02", "Granos - Estante B", "Almacén principal", true));
-            Ubicacion u3 = ubicacionRepositorio.save(new Ubicacion(null, "F-01", "Lácteos - Cámara Fría", "Zona fría", true));
-            Ubicacion u4 = ubicacionRepositorio.save(new Ubicacion(null, "B-01", "Bebidas - Pasillo 2", "Reserva", true));
+            Ubicacion g01 = ubicacionRepositorio.save(new Ubicacion(null, "G-01", "Abarrotes - Pasillo 1", "Góndola tienda", true));
+            Ubicacion g02 = ubicacionRepositorio.save(new Ubicacion(null, "G-02", "Panadería y Pastelería - Pasillo 1", "Góndola tienda", true));
+            ubicacionRepositorio.save(new Ubicacion(null, "G-03", "Frutas y Verduras - Exhibidor Entrada", "Góndola tienda", true));
+            ubicacionRepositorio.save(new Ubicacion(null, "G-04", "Bebidas sin alcohol - Pasillo 2", "Góndola tienda", true));
+            ubicacionRepositorio.save(new Ubicacion(null, "G-05", "Licores y Cervezas - Pasillo 2", "Góndola tienda", true));
+            Ubicacion g06 = ubicacionRepositorio.save(new Ubicacion(null, "G-06", "Snacks, Galletas y Golosinas - Pasillo 3", "Góndola tienda", true));
+            Ubicacion g07 = ubicacionRepositorio.save(new Ubicacion(null, "G-07", "Limpieza del Hogar - Pasillo 4", "Góndola tienda", true));
+            ubicacionRepositorio.save(new Ubicacion(null, "G-08", "Cuidado Personal e Higiene - Pasillo 4", "Góndola tienda", true));
+            ubicacionRepositorio.save(new Ubicacion(null, "G-09", "Mascotas - Pasillo 5", "Góndola tienda", true));
+            ubicacionRepositorio.save(new Ubicacion(null, "G-10", "Bazar y Misceláneos y Botiquín - Mostrador Caja", "Góndola tienda", true));
 
-            Producto p1 = productoRepositorio.save(new Producto(
-                    null, "CF-001", "Café molido 500 g", "Abarrotes", "Unidad (u.)",
-                    24.50, 16.00, 40, "Café molido en bolsa sellada de 500 g.", true, u1));
-            Producto p2 = productoRepositorio.save(new Producto(
-                    null, "LE-001", "Leche entera 1 L", "Lácteos", "Unidad (u.)",
-                    5.50, 3.80, 30, "Leche entera pasteurizada en caja de 1 litro.", true, u3));
-            Producto p3 = productoRepositorio.save(new Producto(
-                    null, "AR-001", "Arroz extra 1 kg", "Abarrotes", "Kilogramo (kg)",
-                    4.80, 3.20, 25, "Arroz superior seleccionado bolsa de 1 kg.", true, u2));
-            Producto p4 = productoRepositorio.save(new Producto(
-                    null, "AC-001", "Aceite vegetal 1 L", "Abarrotes", "Litro (L)",
-                    9.90, 7.10, 20, "Aceite vegetal comestible botella de 1 litro.", true, u1));
-            Producto p5 = productoRepositorio.save(new Producto(
-                    null, "AZ-001", "Azúcar rubia 1 kg", "Abarrotes", "Kilogramo (kg)",
-                    4.20, 2.90, 25, "Azúcar rubia doméstica bolsa de 1 kg.", true, u2));
-            Producto p6 = productoRepositorio.save(new Producto(
-                    null, "AG-001", "Agua mineral 1 L", "Bebidas", "Unidad (u.)",
-                    2.50, 1.40, 35, "Agua mineral sin gas botella de 1 litro.", true, u4));
+            Ubicacion f01 = ubicacionRepositorio.save(new Ubicacion(null, "F-01", "Lácteos y Derivados - Cámara Fría", "Zona fría", true));
+            Ubicacion f02 = ubicacionRepositorio.save(new Ubicacion(null, "F-02", "Embutidos y Fiambrería - Exhibidor Frío", "Zona fría", true));
+            Ubicacion f03 = ubicacionRepositorio.save(new Ubicacion(null, "F-03", "Bebidas sin alcohol - Visicooler 1", "Zona fría", true));
+            ubicacionRepositorio.save(new Ubicacion(null, "F-04", "Licores y Cervezas - Visicooler 2", "Zona fría", true));
+            ubicacionRepositorio.save(new Ubicacion(null, "F-05", "Congelados y Helados - Congeladora", "Zona fría", true));
 
-            LocalDate hoy = LocalDate.now();
-            LocalDateTime ahora = LocalDateTime.now();
+            Ubicacion a01 = ubicacionRepositorio.save(new Ubicacion(null, "A-01", "Abarrotes - Estante A", "Almacén principal", true));
+            ubicacionRepositorio.save(new Ubicacion(null, "A-02", "Panadería y Pastelería - Estante A", "Almacén principal", true));
+            ubicacionRepositorio.save(new Ubicacion(null, "A-03", "Bebidas sin alcohol - Estante B", "Almacén principal", true));
+            ubicacionRepositorio.save(new Ubicacion(null, "A-04", "Licores y Cervezas - Estante B", "Almacén principal", true));
+            ubicacionRepositorio.save(new Ubicacion(null, "A-05", "Snacks, Galletas y Golosinas - Estante C", "Almacén principal", true));
+            ubicacionRepositorio.save(new Ubicacion(null, "A-06", "Limpieza del Hogar - Estante D", "Almacén principal", true));
+            ubicacionRepositorio.save(new Ubicacion(null, "A-07", "Cuidado Personal e Higiene - Estante E", "Almacén principal", true));
+            ubicacionRepositorio.save(new Ubicacion(null, "A-08", "Mascotas - Estante F", "Almacén principal", true));
 
-            Lote l1 = loteRepositorio.save(new Lote(null, "CF-1026", p1, hoy.minusDays(15), hoy.plusMonths(5), 120, 120, 16.00, "ACTIVO"));
-            Lote l2 = loteRepositorio.save(new Lote(null, "LE-0926", p2, hoy.minusDays(40), hoy.minusDays(2), 18, 18, 3.80, "ACTIVO"));
-            Lote l3 = loteRepositorio.save(new Lote(null, "LE-1026", p2, hoy.minusDays(5), hoy.plusDays(12), 96, 96, 3.80, "ACTIVO"));
-            Lote l4 = loteRepositorio.save(new Lote(null, "AR-1026", p3, hoy.minusDays(10), hoy.plusMonths(4), 18, 18, 3.20, "ACTIVO"));
-            Lote l5 = loteRepositorio.save(new Lote(null, "AC-1026", p4, hoy.minusDays(12), hoy.plusMonths(6), 72, 72, 7.10, "ACTIVO"));
-            Lote l6 = loteRepositorio.save(new Lote(null, "AZ-1026", p5, hoy.minusDays(8), hoy.plusMonths(5), 80, 80, 2.90, "ACTIVO"));
-            Lote l7 = loteRepositorio.save(new Lote(null, "AG-1026", p6, hoy.minusDays(6), hoy.plusMonths(8), 144, 144, 1.40, "ACTIVO"));
+            ubicacionRepositorio.save(new Ubicacion(null, "R-01", "Abarrotes - Rack Reserva 1", "Reserva", true));
+            ubicacionRepositorio.save(new Ubicacion(null, "R-02", "Bebidas sin alcohol y Licores - Rack Reserva 2", "Reserva", true));
+            ubicacionRepositorio.save(new Ubicacion(null, "R-03", "Limpieza y Cuidado Personal - Rack Reserva 3", "Reserva", true));
+            ubicacionRepositorio.save(new Ubicacion(null, "R-04", "Bazar y Misceláneos y Botiquín - Gabinete Cerrado", "Reserva", true));
 
-            kardexRepositorio.save(new MovimientoKardex(null, ahora.minusDays(15), "ENTRADA", p1, l1, 120, 120, 120 * 16.00, "Edgar Quispe", "Ingreso inicial de lote CF-1026"));
-            kardexRepositorio.save(new MovimientoKardex(null, ahora.minusDays(40), "ENTRADA", p2, l2, 18, 18, 18 * 3.80, "Edgar Quispe", "Ingreso inicial de lote LE-0926"));
-            kardexRepositorio.save(new MovimientoKardex(null, ahora.minusDays(5), "ENTRADA", p2, l3, 96, 96, 96 * 3.80, "Edgar Quispe", "Ingreso de lote LE-1026"));
-            kardexRepositorio.save(new MovimientoKardex(null, ahora.minusDays(10), "ENTRADA", p3, l4, 18, 18, 18 * 3.20, "Edgar Quispe", "Ingreso inicial de lote AR-1026"));
-            kardexRepositorio.save(new MovimientoKardex(null, ahora.minusDays(12), "ENTRADA", p4, l5, 72, 72, 72 * 7.10, "Edgar Quispe", "Ingreso inicial de lote AC-1026"));
-            kardexRepositorio.save(new MovimientoKardex(null, ahora.minusDays(8), "ENTRADA", p5, l6, 80, 80, 80 * 2.90, "Edgar Quispe", "Ingreso inicial de lote AZ-1026"));
-            kardexRepositorio.save(new MovimientoKardex(null, ahora.minusDays(6), "ENTRADA", p6, l7, 144, 144, 144 * 1.40, "Edgar Quispe", "Ingreso inicial de lote AG-1026"));
-
-            pedidoRepositorio.save(new Pedido(null, "Distribuidora Central SAC", p3, 50, 0, 3.10, "CONTADO", hoy, "PENDIENTE", "Reposición por stock bajo mínimo", "Christopher Pérez"));
+            if (productoRepositorio.count() == 0) {
+                productoRepositorio.save(new Producto(
+                        null, "PR-001", "Arroz extra 1 kg", "Abarrotes", "Kilogramo (kg)",
+                        4.80, 4.07, 25, "Arroz superior seleccionado bolsa de 1 kg.", true, g01));
+                productoRepositorio.save(new Producto(
+                        null, "PR-002", "Aceite vegetal 1 L", "Abarrotes", "Litro (L)",
+                        9.90, 8.39, 20, "Aceite vegetal comestible botella de 1 litro.", true, g01));
+                productoRepositorio.save(new Producto(
+                        null, "PR-003", "Azúcar rubia 1 kg", "Abarrotes", "Kilogramo (kg)",
+                        4.20, 3.56, 25, "Azúcar rubia doméstica bolsa de 1 kg.", true, g01));
+                productoRepositorio.save(new Producto(
+                        null, "PR-004", "Café molido 500 g", "Abarrotes", "Unidad (u.)",
+                        24.50, 20.76, 15, "Café molido en bolsa sellada de 500 g.", true, a01));
+                productoRepositorio.save(new Producto(
+                        null, "PR-005", "Leche entera 1 L", "Lácteos y Derivados", "Litro (L)",
+                        5.50, 4.66, 30, "Leche entera pasteurizada en caja de 1 litro.", true, f01));
+                productoRepositorio.save(new Producto(
+                        null, "PR-006", "Jamón inglés 200 g", "Embutidos y Fiambrería", "Paquete",
+                        11.50, 9.75, 12, "Jamón inglés rebanado en empaque refrigerado.", true, f02));
+                productoRepositorio.save(new Producto(
+                        null, "PR-007", "Pan de molde blanco", "Panadería y Pastelería", "Paquete",
+                        7.80, 6.61, 15, "Pan de molde blanco familiar en bolsa.", true, g02));
+                productoRepositorio.save(new Producto(
+                        null, "PR-008", "Agua mineral 1 L", "Bebidas sin alcohol", "Litro (L)",
+                        2.50, 2.12, 35, "Agua mineral sin gas botella de 1 litro.", true, f03));
+                productoRepositorio.save(new Producto(
+                        null, "PR-009", "Galletas de soda pack x6", "Snacks, Galletas y Golosinas", "Paquete",
+                        5.20, 4.41, 20, "Paquete de 6 unidades de galletas de soda.", true, g06));
+                productoRepositorio.save(new Producto(
+                        null, "PR-010", "Detergente líquido 1 L", "Limpieza del Hogar", "Litro (L)",
+                        14.90, 12.63, 15, "Detergente líquido concentrado para ropa.", true, g07));
+            }
         }
     }
 }

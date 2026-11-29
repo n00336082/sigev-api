@@ -1,6 +1,7 @@
 package com.sigev.api.servicios;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -51,6 +52,14 @@ public class UsuarioServicio {
         if (datos.getNombre() != null && !datos.getNombre().isBlank()) {
             actual.setNombre(datos.getNombre().trim());
         }
+        if (datos.getCorreo() != null && !datos.getCorreo().isBlank()) {
+            String correo = datos.getCorreo().trim().toLowerCase();
+            Optional<Usuario> existente = usuarioRepositorio.findByCorreoIgnoreCase(correo);
+            if (existente.isPresent() && !existente.get().getId().equals(id)) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "Ya existe otro usuario con ese correo");
+            }
+            actual.setCorreo(correo);
+        }
         if (datos.getRol() != null && !datos.getRol().isBlank()) {
             actual.setRol(datos.getRol().trim().toUpperCase());
         }
@@ -62,5 +71,16 @@ public class UsuarioServicio {
         Usuario actual = obtener(id);
         actual.setActivo(activo);
         return usuarioRepositorio.save(actual);
+    }
+
+    public void eliminar(Long id) {
+        Usuario actual = obtener(id);
+        if (usuarioRepositorio.count() <= 1) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "No se puede eliminar el único usuario registrado"
+            );
+        }
+        usuarioRepositorio.delete(actual);
     }
 }

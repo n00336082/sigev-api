@@ -1,11 +1,21 @@
 package com.sigev.api.dto;
 
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
+
 public class BajaLoteSolicitud {
 
+    @NotNull(message = "Debe seleccionar un lote")
     private Long loteId;
+
+    @Min(value = 1, message = "La cantidad debe ser al menos 1")
     private int cantidad;
+
     private String tipo;
     private String usuarioResponsable;
+
+    @Size(max = 250, message = "La observación no puede superar 250 caracteres")
     private String observacion;
 
     public BajaLoteSolicitud() {

@@ -156,13 +156,26 @@ public class VentaServicio {
     }
 
     @Transactional
-    public Venta registrarDevolucion(Long ventaId, String usuarioResponsable) {
+    public Venta registrarDevolucion(Long ventaId, String usuarioResponsable, String motivoDevolucion) {
         Venta venta = ventaRepositorio.findById(ventaId).orElseThrow(() ->
             new ResponseStatusException(HttpStatus.NOT_FOUND, "La venta no existe")
         );
         if ("DEVUELTA".equals(venta.getEstado())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Esta venta ya fue devuelta");
         }
+        if (!venta.getFechaHora().toLocalDate().equals(LocalDate.now())) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Solo se permiten devoluciones de ventas realizadas el mismo día"
+            );
+        }
+        if (motivoDevolucion == null || motivoDevolucion.isBlank()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Debe seleccionar o especificar el motivo de la devolución"
+            );
+        }
+        String motivoLimpio = motivoDevolucion.trim();
         String usuario = usuarioResponsable == null || usuarioResponsable.isBlank()
                 ? "Lucía Ramos" : usuarioResponsable.trim();
         LocalDate hoy = LocalDate.now();
@@ -186,12 +199,14 @@ public class VentaServicio {
                     stockActual,
                     redondear(d.getCantidad() * lote.getCostoUnitario()),
                     usuario,
-                    "Devolución de comprobante " + venta.getNumeroComprobante()
+                    "Devolución " + venta.getNumeroComprobante() + " — " + motivoLimpio
             );
             kardexRepositorio.save(mov);
         }
 
         venta.setEstado("DEVUELTA");
+        venta.setFechaDevolucion(LocalDateTime.now());
+        venta.setMotivoDevolucion(motivoLimpio);
         return ventaRepositorio.save(venta);
     }
 

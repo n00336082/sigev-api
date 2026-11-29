@@ -7,15 +7,18 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.sigev.api.modelos.Ubicacion;
+import com.sigev.api.repositorio.ProductoRepositorio;
 import com.sigev.api.repositorio.UbicacionRepositorio;
 
 @Service
 public class UbicacionServicio {
 
     private final UbicacionRepositorio ubicacionRepositorio;
+    private final ProductoRepositorio productoRepositorio;
 
-    public UbicacionServicio(UbicacionRepositorio ubicacionRepositorio) {
+    public UbicacionServicio(UbicacionRepositorio ubicacionRepositorio, ProductoRepositorio productoRepositorio) {
         this.ubicacionRepositorio = ubicacionRepositorio;
+        this.productoRepositorio = productoRepositorio;
     }
 
     public List<Ubicacion> listar() {
@@ -66,5 +69,16 @@ public class UbicacionServicio {
         Ubicacion actual = obtener(id);
         actual.setActiva(activa);
         return ubicacionRepositorio.save(actual);
+    }
+
+    public void eliminar(Long id) {
+        Ubicacion actual = obtener(id);
+        if (productoRepositorio.existsByUbicacionId(id)) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "No se puede eliminar la ubicación porque tiene productos asignados"
+            );
+        }
+        ubicacionRepositorio.delete(actual);
     }
 }

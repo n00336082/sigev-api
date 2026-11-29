@@ -9,4 +9,6 @@ import com.sigev.api.modelos.DetalleVenta;
 public interface DetalleVentaRepositorio extends JpaRepository<DetalleVenta, Long> {
 
     List<DetalleVenta> findByVentaId(Long ventaId);
+
+    boolean existsByLoteId(Long loteId);
 }

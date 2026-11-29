@@ -13,6 +13,9 @@ public class ResumenReporte {
     private double costoExpuestoVencidos;
     private double costoTotalMermas;
     private long lotesPorVencer;
+    private double costoVentas;
+    private double gananciaBruta;
+    private double gananciaNeta;
 
     public ResumenReporte() {
     }
@@ -103,5 +106,29 @@ public class ResumenReporte {
 
     public void setLotesPorVencer(long lotesPorVencer) {
         this.lotesPorVencer = lotesPorVencer;
+    }
+
+    public double getCostoVentas() {
+        return costoVentas;
+    }
+
+    public void setCostoVentas(double costoVentas) {
+        this.costoVentas = costoVentas;
+    }
+
+    public double getGananciaBruta() {
+        return gananciaBruta;
+    }
+
+    public void setGananciaBruta(double gananciaBruta) {
+        this.gananciaBruta = gananciaBruta;
+    }
+
+    public double getGananciaNeta() {
+        return gananciaNeta;
+    }
+
+    public void setGananciaNeta(double gananciaNeta) {
+        this.gananciaNeta = gananciaNeta;
     }
 }

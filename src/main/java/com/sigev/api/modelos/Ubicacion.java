@@ -6,6 +6,8 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 
 @Entity
 @Table(name = "ubicaciones")
@@ -15,12 +17,18 @@ public class Ubicacion {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @NotBlank(message = "El código de ubicación es obligatorio")
+    @Size(max = 20, message = "El código no puede superar 20 caracteres")
     @Column(nullable = false, unique = true, length = 20)
     private String codigo;
 
+    @NotBlank(message = "El nombre de ubicación es obligatorio")
+    @Size(max = 100, message = "El nombre no puede superar 100 caracteres")
     @Column(nullable = false, length = 100)
     private String nombre;
 
+    @NotBlank(message = "La zona es obligatoria")
+    @Size(max = 60, message = "La zona no puede superar 60 caracteres")
     @Column(nullable = false, length = 60)
     private String zona;
 

@@ -13,19 +13,21 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
-import com.sigev.api.dto.EntradaLoteSolicitud;
 import com.sigev.api.dto.ItemVentaSolicitud;
 import com.sigev.api.dto.ProductoResumen;
 import com.sigev.api.dto.ProductoSolicitud;
 import com.sigev.api.dto.VentaSolicitud;
+import com.sigev.api.modelos.Lote;
+import com.sigev.api.modelos.Producto;
 import com.sigev.api.modelos.Ubicacion;
 import com.sigev.api.modelos.Venta;
+import com.sigev.api.repositorio.LoteRepositorio;
+import com.sigev.api.repositorio.ProductoRepositorio;
 import com.sigev.api.repositorio.UbicacionRepositorio;
-import com.sigev.api.servicios.InventarioServicio;
 import com.sigev.api.servicios.ProductoServicio;
 import com.sigev.api.servicios.VentaServicio;
 
-@SpringBootTest
+@SpringBootTest(properties = "spring.datasource.url=jdbc:h2:mem:sigev_test;DB_CLOSE_DELAY=-1")
 @Transactional
 class SigevApiApplicationTests {
 
@@ -33,10 +35,13 @@ class SigevApiApplicationTests {
     private UbicacionRepositorio ubicacionRepositorio;
 
     @Autowired
-    private ProductoServicio productoServicio;
+    private ProductoRepositorio productoRepositorio;
 
     @Autowired
-    private InventarioServicio inventarioServicio;
+    private LoteRepositorio loteRepositorio;
+
+    @Autowired
+    private ProductoServicio productoServicio;
 
     @Autowired
     private VentaServicio ventaServicio;
@@ -76,27 +81,12 @@ class SigevApiApplicationTests {
         ps.setStockMinimo(5);
         ps.setUbicacionId(ubicacion.getId());
         ProductoResumen producto = productoServicio.crear(ps);
+        Producto entidadProducto = productoRepositorio.findById(producto.getId()).orElseThrow();
+        LocalDate hoy = LocalDate.now();
 
-        EntradaLoteSolicitud loteVencido = new EntradaLoteSolicitud();
-        loteVencido.setProductoId(producto.getId());
-        loteVencido.setCodigoLote("L-VENC-01");
-        loteVencido.setFechaVencimiento(LocalDate.now().minusDays(3));
-        loteVencido.setCantidad(10);
-        inventarioServicio.registrarEntrada(loteVencido);
-
-        EntradaLoteSolicitud lote1 = new EntradaLoteSolicitud();
-        lote1.setProductoId(producto.getId());
-        lote1.setCodigoLote("L-FEFO-01");
-        lote1.setFechaVencimiento(LocalDate.now().plusDays(5));
-        lote1.setCantidad(4);
-        inventarioServicio.registrarEntrada(lote1);
-
-        EntradaLoteSolicitud lote2 = new EntradaLoteSolicitud();
-        lote2.setProductoId(producto.getId());
-        lote2.setCodigoLote("L-FEFO-02");
-        lote2.setFechaVencimiento(LocalDate.now().plusDays(20));
-        lote2.setCantidad(6);
-        inventarioServicio.registrarEntrada(lote2);
+        loteRepositorio.save(new Lote(null, "L-VENC-01", entidadProducto, hoy.minusDays(20), hoy.minusDays(3), 10, 10, 5.00, "ACTIVO"));
+        loteRepositorio.save(new Lote(null, "L-FEFO-01", entidadProducto, hoy.minusDays(5), hoy.plusDays(5), 4, 4, 5.00, "ACTIVO"));
+        loteRepositorio.save(new Lote(null, "L-FEFO-02", entidadProducto, hoy.minusDays(2), hoy.plusDays(20), 6, 6, 5.00, "ACTIVO"));
 
         ProductoResumen antes = productoServicio.obtener(producto.getId());
         assertEquals(10, antes.getStockVigente());

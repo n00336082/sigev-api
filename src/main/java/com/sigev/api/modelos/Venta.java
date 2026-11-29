@@ -45,6 +45,11 @@ public class Venta {
     @Column(nullable = false, length = 20)
     private String estado;
 
+    private LocalDateTime fechaDevolucion;
+
+    @Column(length = 250)
+    private String motivoDevolucion;
+
     public Venta() {
     }
 
@@ -159,5 +164,21 @@ public class Venta {
 
     public void setEstado(String estado) {
         this.estado = estado;
+    }
+
+    public LocalDateTime getFechaDevolucion() {
+        return fechaDevolucion;
+    }
+
+    public void setFechaDevolucion(LocalDateTime fechaDevolucion) {
+        this.fechaDevolucion = fechaDevolucion;
+    }
+
+    public String getMotivoDevolucion() {
+        return motivoDevolucion;
+    }
+
+    public void setMotivoDevolucion(String motivoDevolucion) {
+        this.motivoDevolucion = motivoDevolucion;
     }
 }
