@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -14,9 +15,11 @@ import com.sigev.api.repositorio.UsuarioRepositorio;
 public class UsuarioServicio {
 
     private final UsuarioRepositorio usuarioRepositorio;
+    private final PasswordEncoder passwordEncoder;
 
-    public UsuarioServicio(UsuarioRepositorio usuarioRepositorio) {
+    public UsuarioServicio(UsuarioRepositorio usuarioRepositorio, PasswordEncoder passwordEncoder) {
         this.usuarioRepositorio = usuarioRepositorio;
+        this.passwordEncoder = passwordEncoder;
     }
 
     public List<Usuario> listar() {
@@ -43,7 +46,17 @@ public class UsuarioServicio {
         if (usuarioRepositorio.findByCorreoIgnoreCase(correo).isPresent()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Ya existe un usuario con ese correo");
         }
-        Usuario nuevo = new Usuario(null, datos.getNombre().trim(), correo, datos.getRol().trim().toUpperCase(), true);
+        String clavePlana = datos.getPassword() != null && !datos.getPassword().isBlank()
+                ? datos.getPassword().trim()
+                : "1234";
+        Usuario nuevo = new Usuario(
+                null,
+                datos.getNombre().trim(),
+                correo,
+                datos.getRol().trim().toUpperCase(),
+                passwordEncoder.encode(clavePlana),
+                true
+        );
         return usuarioRepositorio.save(nuevo);
     }
 
@@ -62,6 +75,9 @@ public class UsuarioServicio {
         }
         if (datos.getRol() != null && !datos.getRol().isBlank()) {
             actual.setRol(datos.getRol().trim().toUpperCase());
+        }
+        if (datos.getPassword() != null && !datos.getPassword().isBlank()) {
+            actual.setPassword(passwordEncoder.encode(datos.getPassword().trim()));
         }
         actual.setActivo(datos.isActivo());
         return usuarioRepositorio.save(actual);

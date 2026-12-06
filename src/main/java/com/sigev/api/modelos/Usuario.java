@@ -1,5 +1,6 @@
 package com.sigev.api.modelos;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -34,16 +35,25 @@ public class Usuario {
     @Column(nullable = false, length = 30)
     private String rol;
 
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
+    @Column(length = 120)
+    private String password;
+
     private boolean activo;
 
     public Usuario() {
     }
 
     public Usuario(Long id, String nombre, String correo, String rol, boolean activo) {
+        this(id, nombre, correo, rol, null, activo);
+    }
+
+    public Usuario(Long id, String nombre, String correo, String rol, String password, boolean activo) {
         this.id = id;
         this.nombre = nombre;
         this.correo = correo;
         this.rol = rol;
+        this.password = password;
         this.activo = activo;
     }
 
@@ -77,6 +87,14 @@ public class Usuario {
 
     public void setRol(String rol) {
         this.rol = rol;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
     }
 
     public boolean isActivo() {

@@ -1,6 +1,7 @@
 package com.sigev.api.consola;
 
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 import com.sigev.api.modelos.Producto;
@@ -19,25 +20,35 @@ public class DatosIniciales implements CommandLineRunner {
     private final UbicacionRepositorio ubicacionRepositorio;
     private final ProductoRepositorio productoRepositorio;
     private final ProveedorRepositorio proveedorRepositorio;
+    private final PasswordEncoder passwordEncoder;
 
     public DatosIniciales(
             UsuarioRepositorio usuarioRepositorio,
             UbicacionRepositorio ubicacionRepositorio,
             ProductoRepositorio productoRepositorio,
-            ProveedorRepositorio proveedorRepositorio) {
+            ProveedorRepositorio proveedorRepositorio,
+            PasswordEncoder passwordEncoder) {
         this.usuarioRepositorio = usuarioRepositorio;
         this.ubicacionRepositorio = ubicacionRepositorio;
         this.productoRepositorio = productoRepositorio;
         this.proveedorRepositorio = proveedorRepositorio;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Override
     public void run(String... args) {
         if (usuarioRepositorio.count() == 0) {
-            usuarioRepositorio.save(new Usuario(null, "Alejandro Mora", "gerencia@sigev.pe", "DUENO", true));
-            usuarioRepositorio.save(new Usuario(null, "Christopher Pérez", "admin@sigev.pe", "ADMINISTRADOR", true));
-            usuarioRepositorio.save(new Usuario(null, "Edgar Quispe", "almacen@sigev.pe", "ALMACENERO", true));
-            usuarioRepositorio.save(new Usuario(null, "Lucía Ramos", "caja@sigev.pe", "CAJERO", true));
+            usuarioRepositorio.save(new Usuario(null, "Alejandro Mora", "gerencia@sigev.pe", "DUENO", passwordEncoder.encode("1234"), true));
+            usuarioRepositorio.save(new Usuario(null, "Christopher Pérez", "admin@sigev.pe", "ADMINISTRADOR", passwordEncoder.encode("1234"), true));
+            usuarioRepositorio.save(new Usuario(null, "Edgar Quispe", "almacen@sigev.pe", "ALMACENERO", passwordEncoder.encode("1234"), true));
+            usuarioRepositorio.save(new Usuario(null, "Lucía Ramos", "caja@sigev.pe", "CAJERO", passwordEncoder.encode("1234"), true));
+        } else {
+            for (Usuario u : usuarioRepositorio.findAll()) {
+                if (u.getPassword() == null || u.getPassword().isBlank()) {
+                    u.setPassword(passwordEncoder.encode("1234"));
+                    usuarioRepositorio.save(u);
+                }
+            }
         }
 
         if (proveedorRepositorio.count() == 0) {
