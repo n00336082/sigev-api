@@ -41,6 +41,9 @@ public class Lote {
     @Column(nullable = false, length = 20)
     private String estado;
 
+    @Column(length = 250)
+    private String observacion;
+
     public Lote() {
     }
 
@@ -128,5 +131,13 @@ public class Lote {
 
     public void setEstado(String estado) {
         this.estado = estado;
+    }
+
+    public String getObservacion() {
+        return observacion;
+    }
+
+    public void setObservacion(String observacion) {
+        this.observacion = observacion;
     }
 }

@@ -86,8 +86,9 @@ public class InventarioServicio {
         double costo = solicitud.getCostoUnitario() > 0 ? solicitud.getCostoUnitario() : producto.getCostoUnitario();
         String usuario = solicitud.getUsuarioResponsable() == null || solicitud.getUsuarioResponsable().isBlank()
                 ? "Edgar Quispe" : solicitud.getUsuarioResponsable().trim();
-        String observacion = solicitud.getObservacion() == null || solicitud.getObservacion().isBlank()
-                ? "Entrada de mercadería - Lote " + codigoLote : solicitud.getObservacion().trim();
+        String observacionLote = solicitud.getObservacion() == null ? "" : solicitud.getObservacion().trim();
+        String observacion = observacionLote.isBlank()
+                ? "Entrada de mercadería - Lote " + codigoLote : observacionLote;
 
         Lote nuevo = new Lote(
                 null,
@@ -100,6 +101,7 @@ public class InventarioServicio {
                 costo,
                 "ACTIVO"
         );
+        nuevo.setObservacion(observacionLote);
         Lote guardado = loteRepositorio.save(nuevo);
 
         int stockActual = loteRepositorio.obtenerStockVigente(producto.getId(), LocalDate.now());
@@ -173,10 +175,11 @@ public class InventarioServicio {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "No se puede editar un lote dado de baja");
         }
         if (solicitud.getFechaVencimiento() != null) {
-            if (solicitud.getFechaVencimiento().isBefore(LocalDate.now().plusMonths(6))) {
+            LocalDate fechaBase = lote.getFechaIngreso() != null ? lote.getFechaIngreso() : LocalDate.now();
+            if (solicitud.getFechaVencimiento().isBefore(fechaBase.plusMonths(6))) {
                 throw new ResponseStatusException(
                         HttpStatus.BAD_REQUEST,
-                        "La fecha de vencimiento debe ser al menos 6 meses posterior a la fecha actual"
+                        "La fecha de vencimiento debe ser al menos 6 meses posterior a la fecha de ingreso del lote"
                 );
             }
             lote.setFechaVencimiento(solicitud.getFechaVencimiento());
@@ -190,6 +193,9 @@ public class InventarioServicio {
                 lote.setCantidadInicial(solicitud.getCantidad());
             }
             lote.setEstado(solicitud.getCantidad() == 0 ? "AGOTADO" : "ACTIVO");
+        }
+        if (solicitud.getObservacion() != null) {
+            lote.setObservacion(solicitud.getObservacion().trim());
         }
         return construirResumen(loteRepositorio.save(lote));
     }
@@ -251,6 +257,7 @@ public class InventarioServicio {
         r.setDiasRestantes(dias);
         r.setEstado(l.getEstado());
         r.setSituacion(situacion);
+        r.setObservacion(l.getObservacion() != null ? l.getObservacion() : "");
         return r;
     }
 }

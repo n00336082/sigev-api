@@ -109,6 +109,8 @@ public class SeguridadConfig {
                         .hasRole("ADMINISTRADOR")
                         .requestMatchers("/api/pedidos/**")
                         .hasRole("ADMINISTRADOR")
+                        .requestMatchers(HttpMethod.GET, "/api/ventas/**")
+                        .hasAnyRole("DUENO", "ADMINISTRADOR", "CAJERO")
                         .requestMatchers("/api/ventas/**")
                         .hasAnyRole("ADMINISTRADOR", "CAJERO")
                         .requestMatchers(HttpMethod.GET, "/api/reportes/**").authenticated()

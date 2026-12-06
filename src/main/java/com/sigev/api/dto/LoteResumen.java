@@ -19,6 +19,7 @@ public class LoteResumen {
     private long diasRestantes;
     private String estado;
     private String situacion;
+    private String observacion;
 
     public LoteResumen() {
     }
@@ -141,5 +142,13 @@ public class LoteResumen {
 
     public void setSituacion(String situacion) {
         this.situacion = situacion;
+    }
+
+    public String getObservacion() {
+        return observacion;
+    }
+
+    public void setObservacion(String observacion) {
+        this.observacion = observacion;
     }
 }
