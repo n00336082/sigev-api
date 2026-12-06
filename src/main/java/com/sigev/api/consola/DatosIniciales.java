@@ -140,7 +140,8 @@ public class DatosIniciales implements CommandLineRunner {
         }
 
         if (pedidoRepositorio.count() == 0 && loteRepositorio.count() == 0) {
-            LocalDate fechaRecepcion = LocalDate.now().minusMonths(6);
+            LocalDate fechaRecepcionGalletas = LocalDate.of(2026, 6, 3);
+            LocalDate fechaRecepcionPan = LocalDate.now().minusMonths(6);
 
             productoRepositorio.findByCodigoIgnoreCase("PR-009").ifPresent(pr009 -> {
                 Pedido pedido1 = pedidoRepositorio.save(new Pedido(
@@ -151,7 +152,7 @@ public class DatosIniciales implements CommandLineRunner {
                         30,
                         3.53,
                         "CONTADO",
-                        fechaRecepcion,
+                        fechaRecepcionGalletas,
                         "COMPLETADO",
                         "Recepción total inicial - Lote DC-0001",
                         "Christopher Pérez"
@@ -161,7 +162,7 @@ public class DatosIniciales implements CommandLineRunner {
                         null,
                         "DC-0001",
                         pr009,
-                        fechaRecepcion,
+                        fechaRecepcionGalletas,
                         LocalDate.of(2026, 12, 3),
                         30,
                         30,
@@ -173,7 +174,7 @@ public class DatosIniciales implements CommandLineRunner {
 
                 kardexRepositorio.save(new MovimientoKardex(
                         null,
-                        fechaRecepcion.atTime(9, 0),
+                        fechaRecepcionGalletas.atTime(9, 0),
                         "ENTRADA",
                         pr009,
                         lote1Guardado,
@@ -194,7 +195,7 @@ public class DatosIniciales implements CommandLineRunner {
                         25,
                         5.29,
                         "CONTADO",
-                        fechaRecepcion,
+                        fechaRecepcionPan,
                         "COMPLETADO",
                         "Recepción total inicial - Lote AL-0001",
                         "Christopher Pérez"
@@ -204,7 +205,7 @@ public class DatosIniciales implements CommandLineRunner {
                         null,
                         "AL-0001",
                         pr007,
-                        fechaRecepcion,
+                        fechaRecepcionPan,
                         LocalDate.of(2026, 12, 15),
                         25,
                         25,
@@ -216,7 +217,7 @@ public class DatosIniciales implements CommandLineRunner {
 
                 kardexRepositorio.save(new MovimientoKardex(
                         null,
-                        fechaRecepcion.atTime(9, 30),
+                        fechaRecepcionPan.atTime(9, 30),
                         "ENTRADA",
                         pr007,
                         lote2Guardado,
