@@ -1,13 +1,21 @@
 package com.sigev.api.consola;
 
+import java.time.LocalDate;
+
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
+import com.sigev.api.modelos.Lote;
+import com.sigev.api.modelos.MovimientoKardex;
+import com.sigev.api.modelos.Pedido;
 import com.sigev.api.modelos.Producto;
 import com.sigev.api.modelos.Proveedor;
 import com.sigev.api.modelos.Ubicacion;
 import com.sigev.api.modelos.Usuario;
+import com.sigev.api.repositorio.LoteRepositorio;
+import com.sigev.api.repositorio.MovimientoKardexRepositorio;
+import com.sigev.api.repositorio.PedidoRepositorio;
 import com.sigev.api.repositorio.ProductoRepositorio;
 import com.sigev.api.repositorio.ProveedorRepositorio;
 import com.sigev.api.repositorio.UbicacionRepositorio;
@@ -20,6 +28,9 @@ public class DatosIniciales implements CommandLineRunner {
     private final UbicacionRepositorio ubicacionRepositorio;
     private final ProductoRepositorio productoRepositorio;
     private final ProveedorRepositorio proveedorRepositorio;
+    private final PedidoRepositorio pedidoRepositorio;
+    private final LoteRepositorio loteRepositorio;
+    private final MovimientoKardexRepositorio kardexRepositorio;
     private final PasswordEncoder passwordEncoder;
 
     public DatosIniciales(
@@ -27,11 +38,17 @@ public class DatosIniciales implements CommandLineRunner {
             UbicacionRepositorio ubicacionRepositorio,
             ProductoRepositorio productoRepositorio,
             ProveedorRepositorio proveedorRepositorio,
+            PedidoRepositorio pedidoRepositorio,
+            LoteRepositorio loteRepositorio,
+            MovimientoKardexRepositorio kardexRepositorio,
             PasswordEncoder passwordEncoder) {
         this.usuarioRepositorio = usuarioRepositorio;
         this.ubicacionRepositorio = ubicacionRepositorio;
         this.productoRepositorio = productoRepositorio;
         this.proveedorRepositorio = proveedorRepositorio;
+        this.pedidoRepositorio = pedidoRepositorio;
+        this.loteRepositorio = loteRepositorio;
+        this.kardexRepositorio = kardexRepositorio;
         this.passwordEncoder = passwordEncoder;
     }
 
@@ -120,6 +137,96 @@ public class DatosIniciales implements CommandLineRunner {
                         null, "PR-010", "Detergente líquido 1 L", "Limpieza del Hogar", "Litro (L)",
                         14.90, 12.63, 15, "Detergente líquido concentrado para ropa.", true, g07));
             }
+        }
+
+        if (pedidoRepositorio.count() == 0 && loteRepositorio.count() == 0) {
+            LocalDate fechaRecepcion = LocalDate.now().minusMonths(6);
+
+            productoRepositorio.findByCodigoIgnoreCase("PR-009").ifPresent(pr009 -> {
+                Pedido pedido1 = pedidoRepositorio.save(new Pedido(
+                        null,
+                        "Distribuidora Central SAC",
+                        pr009,
+                        30,
+                        30,
+                        3.53,
+                        "CONTADO",
+                        fechaRecepcion,
+                        "COMPLETADO",
+                        "Recepción total inicial - Lote DC-0001",
+                        "Christopher Pérez"
+                ));
+
+                Lote lote1 = new Lote(
+                        null,
+                        "DC-0001",
+                        pr009,
+                        fechaRecepcion,
+                        LocalDate.of(2026, 12, 3),
+                        30,
+                        30,
+                        3.53,
+                        "ACTIVO"
+                );
+                lote1.setObservacion("Recepción total de pedido #" + pedido1.getId() + " - Distribuidora Central SAC");
+                Lote lote1Guardado = loteRepositorio.save(lote1);
+
+                kardexRepositorio.save(new MovimientoKardex(
+                        null,
+                        fechaRecepcion.atTime(9, 0),
+                        "ENTRADA",
+                        pr009,
+                        lote1Guardado,
+                        30,
+                        30,
+                        30 * 3.53,
+                        "Christopher Pérez",
+                        "Recepción total de pedido #" + pedido1.getId() + " - Lote DC-0001"
+                ));
+            });
+
+            productoRepositorio.findByCodigoIgnoreCase("PR-007").ifPresent(pr007 -> {
+                Pedido pedido2 = pedidoRepositorio.save(new Pedido(
+                        null,
+                        "Alimentos del Norte SRL",
+                        pr007,
+                        25,
+                        25,
+                        5.29,
+                        "CONTADO",
+                        fechaRecepcion,
+                        "COMPLETADO",
+                        "Recepción total inicial - Lote AL-0001",
+                        "Christopher Pérez"
+                ));
+
+                Lote lote2 = new Lote(
+                        null,
+                        "AL-0001",
+                        pr007,
+                        fechaRecepcion,
+                        LocalDate.of(2026, 12, 15),
+                        25,
+                        25,
+                        5.29,
+                        "ACTIVO"
+                );
+                lote2.setObservacion("Recepción total de pedido #" + pedido2.getId() + " - Alimentos del Norte SRL");
+                Lote lote2Guardado = loteRepositorio.save(lote2);
+
+                kardexRepositorio.save(new MovimientoKardex(
+                        null,
+                        fechaRecepcion.atTime(9, 30),
+                        "ENTRADA",
+                        pr007,
+                        lote2Guardado,
+                        25,
+                        25,
+                        25 * 5.29,
+                        "Christopher Pérez",
+                        "Recepción total de pedido #" + pedido2.getId() + " - Lote AL-0001"
+                ));
+            });
         }
     }
 }
